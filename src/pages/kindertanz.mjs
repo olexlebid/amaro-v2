@@ -57,8 +57,8 @@ export default {
       <div><p class="t-label t-muted">Und die Großen?</p><p class="t-h5">Hip-Hop Adult &amp; Hip-Hop Classic – nie zu spät für den ersten Groove.</p></div>
       ${btn('Kurse für Erwachsene', 'kursplan.html', { style: 'secondary' })}
     </div>
-    <div class="plaque">
-      <span class="icon-circle icon-circle--cta">${icon('sparkle')}</span>
+    <div class="plaque plaque--yellow">
+      <span class="plaque__star" aria-hidden="true">${icon('sparkle')}</span>
       <div><p class="t-label">Gut zu wissen</p><p class="t-h5">Viele Krankenkassen bezuschussen unsere Kinder- und Jugendkurse – und sie sind mit dem Bildungspaket (BuT) kombinierbar.</p><p class="t-body-m t-muted">Sprich uns bei der Anmeldung einfach darauf an. Wir helfen dir gern beim Antrag.</p></div>
     </div>
     <p class="t-caption t-muted section-foot">*Platzhalter-Preis · Zeiten und Preise kommen live aus dem Kursplan.</p>
@@ -108,7 +108,7 @@ export default {
       ['Mein Kind ist eher schüchtern. Ist Tanzen trotzdem etwas für es?', 'Gerade dann. Niemand muss allein vortanzen, die Gruppen sind klein und das Selbstvertrauen wächst mit jeder Stunde.'],
       ['Was passiert bei verpassten Stunden?', 'Verpasste Stunden könnt ihr in Absprache in einer passenden Gruppe nachholen.'],
       ['Wird der Kurs finanziell gefördert?', 'Viele Krankenkassen bezuschussen Kinder- und Jugendkurse, außerdem sind sie mit dem Bildungspaket (BuT) kombinierbar.'],
-    ], { name: 'faq-kids' })}
+    ], { name: 'faq-kids', variant: 'lines' })}
   </div>
 </section>
 

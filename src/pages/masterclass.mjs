@@ -28,7 +28,7 @@ export default {
   stickyLabel: 'Fürs Team bewerben',
   stickyHref: '#casting',
   body: `
-<section class="hero-page hero-page--dark" data-theme="dark" data-hero>
+<section class="hero-page hero-page--dark hero-page--mc" data-theme="dark" data-hero>
   <div class="container hero-page__grid">
     <div class="hero-page__copy">
       ${eyebrow('01 / 08', 'Masterclass · Teams · Wettkampf')}
@@ -165,7 +165,7 @@ export default {
       ['Kann ich eine offene Masterclass besuchen, ohne Mitglied zu sein?', 'Ja. Offene Masterclasses sind für alle – ein Termin, ein Ticket, keine Mitgliedschaft.'],
       ['Wie oft trainieren die Teams?', 'Zwei- bis dreimal pro Woche, vor Turnieren auch öfter.'],
       ['Ab welchem Alter kann ich mich bewerben?', 'Das hängt vom Team ab. Schreib uns dein Alter in die Bewerbung, wir sagen dir, welche Crew passt.'],
-    ], { name: 'faq-mc' })}
+    ], { name: 'faq-mc', variant: 'lines' })}
   </div>
 </section>
 

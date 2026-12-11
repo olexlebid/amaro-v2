@@ -13,11 +13,11 @@ export default {
   description: 'Hip-Hop für Kinder von 6 bis 9 Jahren in Hannover-Badenstedt: erste Grooves, kleine Gruppen, ADTV-Pädagogen. 2 Probestunden gratis.',
   body: `
 <section class="hero-page hero-page--mini" data-hero>
-  <div class="container hero-page__grid">
+  <div class="container hero-page__grid hero-page__grid--copy-wide">
     <div class="hero-page__copy">
       <p class="t-mono t-muted hero-page__crumb"><a href="kindertanz-hip-hop.html">Kindertanz &amp; Hip-Hop</a> / Mini Kids</p>
       ${eyebrow('01 / 05', 'Hip-Hop Mini Kids · 6–9 Jahre')}
-      <h1 class="t-h1 hero-page__title" data-split>Kleine Crew.<br><span class="t-accent mark" style="--mrot:-1deg">Große Moves.</span></h1>
+      <h1 class="t-h1 hero-page__title" data-split>Kleine Crew.<br><span class="t-accent mark mark--green" style="--mrot:-1deg">Große&nbsp;Moves.</span></h1>
       <p class="t-body-l t-muted hero-page__lead" data-reveal>Die ersten Grooves, einfache Choreos und jede Menge Energie: In der Mini Crew lernt dein Kind die Basics des Streetdance – und merkt schnell, dass zusammen tanzen doppelt so viel Spaß macht wie allein vorm Bildschirm.</p>
       <div class="btns" data-reveal>${btn('Probestunde sichern')}${btn('Trainingszeiten', '#zeiten', { style: 'secondary' })}</div>
       <ul class="facts" data-reveal>
@@ -39,7 +39,7 @@ export default {
 <section class="section">
   <div class="container">
     ${sectionHead(eyebrow('02 / 05', 'Was dein Kind lernt'), 'Mehr als nur<br>ein paar Moves.', 'Spielerisch, im Takt und in einer Crew, die zusammenhält. Das nimmt dein Kind mit – auf die Tanzfläche und in den Alltag.')}
-    <div class="tiles">
+    <div class="tiles tiles--tall">
       ${TILES.map(([ic, n, t, d, r]) => `<article class="tile" style="--rot:${r}deg" data-reveal><div class="tile__top"><span class="icon-circle icon-circle--cta">${icon(ic)}</span><span class="t-h3 t-muted">${n}</span></div><h3 class="t-h4">${t}</h3><p class="t-body-m t-muted">${d}</p></article>`).join('')}
     </div>
     ${hand('…und ganz viel Spaß!', { rot: -4, size: 'l', cls: 'hand--static tiles__hand' })}
@@ -73,7 +73,7 @@ export default {
       ${testimonial('„Kleine Gruppe, geduldige Trainer. Und ich trinke in Ruhe meinen Kaffee, während er tanzt.“', 'EM', 'Mama von Emil, 6', 'Mini Kids · Platzhalter-Zitat', -1)}
     </div>
     ${sticker('google', { rot: 10, style: 'right:4%;top:6%' })}
-    ${hand('echte Google-Stimmen folgen', { rot: -4, style: 'right:8%;bottom:4%' })}
+    ${hand('echte Google-Stimmen folgen', { rot: 4, style: 'right:4%;top:22%' })}
   </div>
 </section>
 

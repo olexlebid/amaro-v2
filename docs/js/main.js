@@ -419,6 +419,25 @@
    * M12 Accordion: <details name> already gives "one open"; CSS animates
    * height. Here: fallback for browsers without the `name` attribute.
    * ------------------------------------------------------------------ */
+  // Schülerkurse "Vorhang auf": green curtain sides slide apart with scroll.
+  function initCurtainOpen() {
+    $$('[data-curtain-open]').forEach((el) => {
+      const sides = $$('.curtain__side', el);
+      if (reduced) return;
+      gsap.fromTo(sides[0], { xPercent: 100 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top 85%', end: 'center 50%', scrub: 0.6 } });
+      gsap.fromTo(sides[1], { xPercent: -100 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top 85%', end: 'center 50%', scrub: 0.6 } });
+    });
+  }
+
+  // Eventlocation light switcher: day / evening / club tint on the hall photo.
+  function initLightview() {
+    $$('[data-lightview]').forEach((lv) => {
+      const btns = $$('[data-light]', lv);
+      lv.dataset.mode = 'evening';
+      btns.forEach((b) => b.addEventListener('click', () => { selectTag(btns, b); lv.dataset.mode = b.dataset.light; }));
+    });
+  }
+
   function initFaq() {
     if ('name' in HTMLDetailsElement.prototype) return;
     $$('[data-faq]').forEach((g) => g.addEventListener('toggle', (e) => {
@@ -495,62 +514,104 @@
     });
   }
 
-  /* Kursplan: non-matching slots dim (opacity .15, scale .96). */
+  /* Kursplan: age + weekday filters hide non-matching slots/columns (Flip);
+   * zero matches shows the empty card with the next matching course. Today's column gets a "Heute" badge. */
   function initPlan() {
     const plan = $('[data-plan]');
     if (!plan) return;
-    const btns = $$('[data-plan-filter]', plan), slots = $$('[data-plan-slot]', plan);
-    const count = $('[data-plan-count]', plan), empty = $('[data-plan-empty]', plan), week = $('[data-plan-week]', plan);
-    const apply = (val, src) => {
-      selectTag(btns, src);
+    const ageBtns = $$('[data-plan-age]', plan), dayBtns = $$('[data-plan-day]', plan);
+    const slots = $$('[data-plan-slot]', plan), cols = $$('[data-plan-col]', plan);
+    const week = $('[data-plan-week]', plan), empty = $('[data-plan-empty]', plan), count = $('[data-plan-count]', plan);
+    const DAY_NAMES = { Mo: 'Montag', Di: 'Dienstag', Mi: 'Mittwoch', Do: 'Donnerstag', Fr: 'Freitag', Sa: 'Samstag', So: 'Sonntag' };
+    const todayKey = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date().getDay()];
+    const todayCol = $(`[data-plan-col="${todayKey}"]`, plan);
+    if (todayCol) { $('.week__today', todayCol).hidden = false; todayCol.classList.add('is-today'); }
+    let age = 'all', day = 'all';
+    const apply = () => {
+      ageBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.planAge === age)));
+      dayBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.planDay === day)));
+      const state = Flip.getState([...slots, ...cols]);
       let n = 0;
-      slots.forEach((s) => { const ok = val === 'all' || s.dataset.planSlot === val; s.classList.toggle('is-dim', !ok); s.toggleAttribute('inert', !ok); if (ok) n++; });
+      slots.forEach((s) => { const ok = (age === 'all' || s.dataset.age === age) && (day === 'all' || s.dataset.day === day); s.hidden = !ok; if (ok) n++; });
+      // Columns: with a day filter only that day stays; with an age filter empty days collapse.
+      cols.forEach((c) => { const d = c.dataset.planCol; c.hidden = day !== 'all' ? d !== day : age !== 'all' && !$$('[data-plan-slot]:not([hidden])', c).length; });
+      week.classList.toggle('week--single', day !== 'all');
       count.textContent = `${n} ${n === 1 ? 'Kurs' : 'Kurse'}`;
-      empty.hidden = n > 0; week.hidden = n === 0;
-      ScrollTrigger.refresh();
+      week.hidden = n === 0; empty.hidden = n > 0;
+      if (n === 0) {
+        const ageLabel = ageBtns.find((b) => b.dataset.planAge === age)?.textContent;
+        $('[data-plan-empty-label]', empty).textContent = ['0 Kurse', age !== 'all' && ageLabel, day !== 'all' && DAY_NAMES[day]].filter(Boolean).join(' · ');
+        // Next matching course: first slot for this age on any day.
+        const next = slots.find((s) => age === 'all' || s.dataset.age === age);
+        const nextBox = $('[data-plan-next]', empty), nextBtn = $('[data-plan-next-day]', empty);
+        nextBox.hidden = nextBtn.hidden = !next;
+        if (next) {
+          const nd = DAY_NAMES[next.dataset.day];
+          $('[data-plan-next-label]', empty).textContent = `Nächster passender Kurs · ${nd}`;
+          const clone = next.cloneNode(true); clone.hidden = false; clone.removeAttribute('data-plan-slot');
+          $('[data-plan-next-slot]', empty).replaceChildren(clone);
+          $('.btn__label', nextBtn).textContent = `${nd} ansehen`;
+          nextBtn.onclick = () => { day = next.dataset.day; apply(); };
+        }
+      }
+      Flip.from(state, { duration: reduced ? 0 : UI, ease: EASE.inout, absolute: true, onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: UI }), onComplete: () => ScrollTrigger.refresh() });
     };
-    btns.forEach((b) => b.addEventListener('click', () => apply(b.dataset.planFilter, b)));
-    $('[data-plan-reset]', plan)?.addEventListener('click', () => apply('all', btns[0]));
+    ageBtns.forEach((b) => b.addEventListener('click', () => { age = b.dataset.planAge; apply(); }));
+    dayBtns.forEach((b) => b.addEventListener('click', () => { day = b.dataset.planDay; apply(); }));
+    $$('[data-plan-reset]', plan).forEach((b) => b.addEventListener('click', () => { age = 'all'; day = 'all'; apply(); }));
   }
 
-  /* Mediathek: Flip filter + <dialog> lightbox with keyboard nav. */
+  /* Mediathek: category + year filter and sort with Flip, empty state, <dialog> lightbox
+   * with keyboard nav, and the "Video des Monats" player with a progress bar and playlist. */
   function initMedia() {
     const media = $('[data-media]');
     if (!media) return;
+    const grid = $('[data-media-grid]', media);
     const btns = $$('[data-media-filter]', media), items = $$('[data-media-item]', media);
-    const count = $('[data-media-count]', media), empty = $('[data-media-empty]', media);
-    const apply = (val, src) => {
-      selectTag(btns, src);
+    const yearSel = $('[data-media-year]', media), sortSel = $('[data-media-sort]', media);
+    const count = $('[data-media-count]', media), empty = $('[data-media-empty]', media), more = $('[data-media-more]', media);
+    let cat = 'all';
+    const apply = () => {
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mediaFilter === cat)));
+      const year = yearSel.value;
       const state = Flip.getState(items);
+      // Sort: DOM order = data-order (newest first); "old" reverses it.
+      const sorted = [...items].sort((a, b) => (a.dataset.order - b.dataset.order) * (sortSel.value === 'old' ? -1 : 1));
+      sorted.forEach((it) => grid.append(it));
       let n = 0;
-      items.forEach((it) => { const ok = val === 'all' || it.dataset.mediaItem.split(' ').includes(val); it.hidden = !ok; if (ok) n++; });
+      items.forEach((it) => { const ok = (cat === 'all' || it.dataset.mediaItem.split(' ').includes(cat)) && (year === 'all' || it.dataset.year === year); it.hidden = !ok; if (ok) n++; });
       count.textContent = `${n} ${n === 1 ? 'Beitrag' : 'Beiträge'}`;
-      empty.hidden = n > 0;
+      empty.hidden = n > 0; grid.hidden = n === 0; more.hidden = n === 0;
+      if (!n) {
+        const catLabel = btns.find((b) => b.dataset.mediaFilter === cat)?.textContent;
+        $('[data-media-empty-label]', empty).textContent = ['0 Beiträge', cat !== 'all' && catLabel, year !== 'all' && year].filter(Boolean).join(' · ');
+      }
       Flip.from(state, { duration: reduced ? 0 : BEAT, ease: EASE.inout, stagger: 0.03, onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, scale: 0.96 }, { autoAlpha: 1, scale: 1, duration: UI }), onComplete: () => ScrollTrigger.refresh() });
     };
-    btns.forEach((b) => b.addEventListener('click', () => apply(b.dataset.mediaFilter, b)));
-    $('[data-media-reset]', media)?.addEventListener('click', () => apply('all', btns[0]));
-    // Demo of the empty state (Figma 64:3314): "Videos" currently has entries; the state shows for any empty filter.
+    const reset = () => { cat = 'all'; yearSel.value = 'all'; sortSel.value = 'new'; apply(); };
+    btns.forEach((b) => b.addEventListener('click', () => { cat = b.dataset.mediaFilter; apply(); }));
+    yearSel.addEventListener('change', apply);
+    sortSel.addEventListener('change', apply);
+    $$('[data-media-reset]', media).forEach((b) => b.addEventListener('click', reset));
 
     const dlg = $('[data-lightbox-dialog]');
-    const im = $('[data-lightbox-img]', dlg), cap = $('[data-lightbox-cap]', dlg), cnt = $('[data-lightbox-count]', dlg);
+    const im = $('[data-lightbox-img]', dlg);
+    const set = (k, v) => { $(`[data-lightbox-${k}]`, dlg).textContent = v; };
     let idx = 0, opener = null;
-    const visible = () => items.filter((it) => !it.hidden);
+    const visible = () => $$('[data-media-item]', grid).filter((it) => !it.hidden);
     const show = (i) => {
       const list = visible(); idx = (i + list.length) % list.length;
-      const src = $('img', list[idx]);
+      const it = list[idx], src = $('img', it);
       im.src = src.currentSrc || src.src; im.alt = src.alt;
-      cap.textContent = $('.masonry__cap', list[idx]).textContent;
-      cnt.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
+      set('count', `${String(idx + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`);
+      set('title', it.dataset.title); set('label', it.dataset.label); set('text', it.dataset.text);
+      $('[data-lightbox-video]', dlg).hidden = !('video' in it.dataset);
       if (!reduced) gsap.fromTo(im, { autoAlpha: 0, scale: 0.97 }, { autoAlpha: 1, scale: 1, duration: UI, ease: EASE.out });
     };
-    media.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-lightbox]');
-      if (!b) return;
-      opener = b;
-      show(visible().indexOf(b.closest('[data-media-item]')));
-      dlg.showModal(); lenis?.stop();
-    });
+    const openItem = (it, from) => { opener = from; show(visible().indexOf(it)); dlg.showModal(); lenis?.stop(); };
+    grid.addEventListener('click', (e) => { const b = e.target.closest('[data-lightbox]'); if (b) openItem(b.closest('[data-media-item]'), b); });
+    // "Stattdessen beliebt" thumbs in the empty state: reset filters, then open that item.
+    $$('[data-media-open]', media).forEach((b) => b.addEventListener('click', () => { reset(); openItem($(`[data-order="${b.dataset.mediaOpen}"]`, grid), $(`[data-order="${b.dataset.mediaOpen}"] [data-lightbox]`, grid)); }));
     $('[data-lightbox-close]', dlg).addEventListener('click', () => dlg.close());
     $('[data-lightbox-prev]', dlg).addEventListener('click', () => show(idx - 1));
     $('[data-lightbox-next]', dlg).addEventListener('click', () => show(idx + 1));
@@ -558,13 +619,24 @@
     dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.classList.contains('lightbox__inner')) dlg.close(); });
     dlg.addEventListener('close', () => { lenis?.start(); opener?.focus(); });
 
-    // Reel feature video: play only on click (no autoplay on this page).
-    const rv = $('[data-reel-video]'), rt = $('[data-reel-toggle]');
-    rt?.addEventListener('click', () => {
-      const sec = rt.closest('.reel-feature');
-      if (rv.paused) { rv.play(); sec.classList.add('is-playing'); rt.setAttribute('aria-label', 'Video pausieren'); rt.innerHTML = rt.innerHTML.replace(/<svg[\s\S]*<\/svg>/, pauseSvg()); }
-      else { rv.pause(); sec.classList.remove('is-playing'); rt.setAttribute('aria-label', 'Video abspielen'); rt.innerHTML = rt.innerHTML.replace(/<svg[\s\S]*<\/svg>/, playSvg()); }
-    });
+    // Video des Monats: play only on click (no autoplay), progress bar follows playback.
+    const rv = $('[data-reel-video]'), rt = $('[data-reel-toggle]'), bar = $('[data-reel-progress]');
+    if (!rv) return;
+    const setPlaying = (on) => {
+      rt.closest('.reel-feature').classList.toggle('is-playing', on);
+      rt.setAttribute('aria-label', on ? 'Video pausieren' : 'Video abspielen');
+      rt.innerHTML = rt.innerHTML.replace(/<svg[\s\S]*<\/svg>/, on ? pauseSvg() : playSvg());
+    };
+    rt.addEventListener('click', () => { if (rv.paused) rv.play(); else rv.pause(); });
+    rv.addEventListener('play', () => setPlaying(true));
+    rv.addEventListener('pause', () => setPlaying(false));
+    rv.addEventListener('timeupdate', () => { if (rv.duration) bar.style.width = `${(rv.currentTime / rv.duration) * 100}%`; });
+    // Playlist entries are example titles for the same demo reel: they swap the title and start playback.
+    $$('[data-reel-pick]').forEach((b) => b.addEventListener('click', () => {
+      $('[data-reel-title]').textContent = b.dataset.reelPick;
+      $$('[data-reel-pick]').forEach((x) => x.classList.toggle('is-active', x === b));
+      rv.currentTime = 0; rv.play();
+    }));
   }
   const pauseSvg = () => '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
   const playSvg = () => '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
@@ -603,42 +675,66 @@
         success(form);
       });
     });
-    // Kontakt: 3-step booking form
-    const bk = $('[data-booking]');
-    if (!bk) return;
-    const steps = $$('[data-step]', bk), dots = $$('[data-step-dot]', bk), err = $('[data-booking-error]', bk);
-    let cur = 0;
-    const go = (i) => {
-      steps[cur].hidden = true; cur = i; steps[cur].hidden = false;
-      dots.forEach((d, k) => { d.classList.toggle('is-on', k === cur); d.classList.toggle('is-done', k < cur); });
-      err.hidden = true; bk.classList.remove('is-error');
-      if (!reduced) gsap.from(steps[cur], { x: 24, autoAlpha: 0, duration: UI, ease: EASE.out });
-      $('legend', steps[cur]).setAttribute('tabindex', '-1'); $('legend', steps[cur]).focus();
+    // Kontakt: one-card request form in three numbered steps (Figma 65:3370 / 73:3575 / 74:3634).
+    const req = $('[data-req]');
+    if (!req) return;
+    const reqFields = $$('[data-req-step="2"] .field__input[required]', req);
+    const consent = $('[data-req-consent]', req), submitBtn = $('[data-req-submit]', req);
+    const status = $('[data-req-status]', req), bars = $$('.req__progress span', req), flow = $$('[data-req-flow] .steps__item');
+    const errBox = $('[data-req-errors]', req), hand = $('[data-req-hand]');
+    let tried = false;
+    // Progress: step 1 is pre-filled, step 2 = all contact fields valid, step 3 = consent given.
+    const progress = () => {
+      const done = [true, reqFields.every((f) => f.checkValidity()), consent.checked];
+      const n = done.lastIndexOf(true) + 1;
+      const current = Math.min(done.indexOf(false) === -1 ? 3 : done.indexOf(false) + 1, 3);
+      bars.forEach((b, i) => b.classList.toggle('is-on', done[i]));
+      flow.forEach((f, i) => f.classList.toggle('is-done', done[i]));
+      if (!tried) status.textContent = `Schritt ${current} von 3`;
+      submitBtn.disabled = !consent.checked;
+      return n;
     };
-    const groupOk = (step) => {
-      const radios = $$('input[type=radio]', step), boxes = $$('input[name=tage]', step), consent = $('input[name=datenschutz]', step);
-      const help = $('.field__help--group', step);
-      let ok = true;
-      if (radios.length) ok = radios.some((r) => r.checked);
-      if (boxes.length) ok = boxes.some((b) => b.checked);
-      if (consent) ok = consent.checked;
-      if (help) { help.textContent = ok ? '' : help.dataset.errorText; help.classList.toggle('is-shown', !ok); }
-      if (!ok && !reduced) gsap.fromTo(help?.previousElementSibling || step, { x: 0 }, { keyframes: { x: [-6, 6, -6, 6, 0] }, duration: 0.3 });
-      return ok;
-    };
-    const stepValid = () => {
-      const fieldsOk = validate($$('.field__input', steps[cur]).filter((f) => f.required || f.value));
-      const gOk = groupOk(steps[cur]);
-      const ok = fieldsOk && gOk;
-      err.hidden = ok; bk.classList.toggle('is-error', !ok);
-      return ok;
-    };
-    bk.addEventListener('click', (e) => {
-      if (e.target.closest('[data-step-next]') && stepValid()) go(cur + 1);
-      if (e.target.closest('[data-step-prev]')) go(cur - 1);
+    req.addEventListener('input', progress);
+    req.addEventListener('change', progress);
+    reqFields.forEach((f) => f.addEventListener('blur', () => { if (f.value || tried) fieldError(f, !f.checkValidity()); }));
+    req.addEventListener('submit', (e) => {
+      e.preventDefault();
+      tried = true;
+      const bad = reqFields.filter((f) => !f.checkValidity());
+      reqFields.forEach((f) => fieldError(f, !f.checkValidity()));
+      if (bad.length) {
+        const words = ['', 'eine Angabe fehlt', 'zwei Angaben fehlen', 'drei Angaben fehlen'];
+        $('[data-req-errors-title]', req).textContent = `Fast geschafft – ${words[bad.length]} noch.`;
+        $('[data-req-errors-text]', req).textContent = `Prüf kurz ${bad.map((f) => $(`label[for="${f.id}"]`, req).textContent).join(' und ')}. Alles andere haben wir uns gemerkt.`;
+        errBox.hidden = false; req.classList.add('is-error');
+        status.textContent = `${bad.length} ${bad.length === 1 ? 'Angabe' : 'Angaben'} prüfen`;
+        $('.btn__label', submitBtn).textContent = 'Nochmal senden';
+        $('[data-req-note]', req).textContent = 'Deine Eingaben bleiben erhalten – nichts geht verloren.';
+        if (hand) hand.textContent = 'kein Stress – passiert jedem mal';
+        bad[0].focus();
+        return;
+      }
+      // Success: show the summary of what was entered (demo, nothing is sent).
+      errBox.hidden = true; req.classList.remove('is-error');
+      const fd = new FormData(req);
+      const name = String(fd.get('name')).trim();
+      $('[data-req-thanks]', req).textContent = `Danke, ${name.split(' ')[0]}!`;
+      const rows = [['Anliegen', fd.get('anliegen')], ['Name', name], ['Rückruf', `${fd.get('telefon')} · zu den Bürozeiten`], ['E-Mail', fd.get('email')], ['Wunschgruppe', fd.get('gruppe') || 'Schlagen wir dir vor']];
+      const recap = $('[data-req-recap]', req);
+      recap.replaceChildren(...rows.map(([k, v]) => { const d = document.createElement('div'); const dt = document.createElement('dt'); const dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; d.append(dt, dd); return d; }));
+      status.textContent = 'Schritt 3 von 3 · gesendet';
+      bars.forEach((b) => b.classList.add('is-on'));
+      flow.forEach((f) => f.classList.add('is-done'));
+      $('.req__body', req).hidden = true;
+      if (hand) hand.textContent = 'geschafft – jetzt sind wir dran!';
+      const panel = $('[data-req-success]', req);
+      panel.hidden = false;
+      if (!reduced) gsap.from(panel.children, { y: 24, autoAlpha: 0, stagger: 0.08, duration: REVEAL, ease: EASE.out });
+      panel.focus();
+      confetti($('[data-confetti]', req));
+      ScrollTrigger.refresh();
     });
-    bk.addEventListener('change', () => { if (bk.classList.contains('is-error')) { groupOk(steps[cur]); } });
-    bk.addEventListener('submit', (e) => { e.preventDefault(); if (stepValid()) success(bk); });
+    progress();
   }
   function success(form) {
     const panel = $('[data-form-success]', form);
@@ -744,7 +840,14 @@
   function initConsent() {
     $$('[data-map-load]').forEach((b) => b.addEventListener('click', () => {
       const box = b.closest('[data-map-consent]');
-      box.innerHTML = '<iframe title="Karte: Tanzschule Amaro, Badenstedter Str. 132, Hannover" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Badenstedter+Str.+132,+30455+Hannover&output=embed"></iframe>';
+      // OpenStreetMap embed, loaded only after the click (2-click consent, no request before).
+      box.classList.add('is-loaded');
+      box.innerHTML = '<iframe title="Karte: Tanzschule Amaro, Badenstedter Str. 132, Hannover" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox=9.6575%2C52.3655%2C9.6805%2C52.3755&amp;layer=mapnik&amp;marker=52.3705%2C9.6690"></iframe>';
+    }));
+    // Nimbus booking calendar: placeholder until the Nimbus embed URL is known.
+    $$('[data-nimbus-consent]').forEach((b) => b.addEventListener('click', () => {
+      const box = b.parentElement;
+      box.innerHTML = '<p class="t-body-s">Der Live-Kalender wird mit Nimbus verbunden. Bis dahin: <a class="t-link" href="kontakt.html#anfrage">Termin anfragen</a>.</p>';
     }));
     $$('[data-consent-video]').forEach((b) => b.addEventListener('click', () => {
       const p = b.closest('.reel-card__consent');
@@ -765,6 +868,8 @@
   initMarquees();
   initHold();
   initCurtains();
+  initCurtainOpen();
+  initLightview();
   initFaq();
   initTilt();
   initCursor();

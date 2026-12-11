@@ -458,3 +458,7 @@ textarea.field__input { min-height: 120px; resize: vertical; }
 .icon-circle--stage { background: var(--bg-stage-raised); color: var(--accent-cta); }
 .placeholder-note { display: inline-block; padding: 4px 10px; border-radius: var(--radius-full); background: var(--accent-highlight-soft); color: var(--text-primary); }
 .slot__time, .slot__name, .slot__meta { display: block; }
+/* Team card with stand-in photo: image fills the portrait, chip sits top-left (Figma). */
+.team-card__portrait--photo { place-items: start; background: var(--bg-stage); }
+.team-card__portrait--photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.team-card__portrait--photo .chip { position: relative; z-index: 1; }

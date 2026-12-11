@@ -7,6 +7,7 @@ export const SITE = {
   phoneHref: 'tel:+491772998096',
   whatsapp: 'https://wa.me/491772998096',
   mail: 'info@tanzschule-amaro.de',
+  instagram: 'https://www.instagram.com/',
   street: 'Badenstedter Str. 132',
   city: '30455 Hannover',
   booking: 'kontakt.html#anfrage',
@@ -108,8 +109,8 @@ export function stat(num, label, text, theme = 'stage') {
   return `<div class="stat stat--${theme}" data-stat><div class="stat__num">${numHtml}</div><div class="stat__label">${label}</div>${text ? `<p class="stat__text">${text}</p>` : ''}</div>`;
 }
 
-export const faq = (items, { name = 'faq' } = {}) =>
-  `<div class="faq" data-faq>${items.map(([q, a], i) => `<details class="faq__item" name="${name}"${i === 0 ? ' open' : ''}><summary>${q}<span class="faq__icon">${icon('plus')}</span></summary><div class="faq__answer"><p>${a}</p></div></details>`).join('')}</div>`;
+export const faq = (items, { name = 'faq', variant = '' } = {}) =>
+  `<div class="faq${variant ? ` faq--${variant}` : ''}" data-faq>${items.map(([q, a], i) => `<details class="faq__item" name="${name}"${i === 0 ? ' open' : ''}><summary>${q}<span class="faq__icon">${icon('plus')}</span></summary><div class="faq__answer"><p>${a}</p></div></details>`).join('')}</div>`;
 
 export function testimonial(quote, initials, name, meta, rot = 0) {
   return `<figure class="tcard" style="--rot:${rot}deg"><div class="tcard__stars" role="img" aria-label="5 von 5 Sternen">${icon('star').repeat(5)}</div><blockquote class="tcard__quote">${quote}</blockquote><figcaption class="tcard__who"><span class="tcard__avatar" aria-hidden="true">${initials}</span><span><span class="tcard__name">${name}</span><br><span class="tcard__meta">${meta}</span></span></figcaption></figure>`;
@@ -122,8 +123,9 @@ export function price({ title, sub, amount, text, cta = 'Termin anfragen', href 
 export const slot = (time, name, meta, group = 'kids', { href = SITE.booking, attrs = '' } = {}) =>
   `<a class="slot slot--${group}" href="${href}" ${attrs}><span class="slot__time">${time}</span><span class="slot__name">${name}</span><span class="slot__meta">${meta}</span></a>`;
 
-export const teamCard = (name, role, rot = 0, attrs = '') =>
-  `<article class="team-card" style="--rot:${rot}deg" ${attrs}><div class="team-card__portrait" role="img" aria-label="Platzhalter – Foto von ${name} folgt"><span class="chip t-mono">Foto folgt</span></div><h3 class="team-card__name">${name}</h3><p class="team-card__role">${role}</p></article>`;
+// Team card. `photo` = image key for a stand-in photo (Figma uses a silhouette until the team shoot).
+export const teamCard = (name, role, rot = 0, attrs = '', photo = 'coach-silhouette') =>
+  `<article class="team-card" style="--rot:${rot}deg" ${attrs}><div class="team-card__portrait${photo ? ' team-card__portrait--photo' : ''}" role="img" aria-label="Platzhalter – Foto von ${name} folgt">${photo ? img(photo, '') : ''}<span class="chip t-mono">Foto folgt</span></div><h3 class="team-card__name">${name}</h3><p class="team-card__role">${role}</p></article>`;
 
 export function courseCard({ title, age, text, when, trainer, price: pr, image, alt, attrs = '' }) {
   return `<article class="ccard" ${attrs}>
