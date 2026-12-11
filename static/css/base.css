@@ -1,0 +1,85 @@
+/* Base, typography and layout primitives */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; interpolate-size: allow-keywords; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+body {
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Rethink Sans", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: var(--fs-body-m);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+img, video, svg { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+h1, h2, h3, h4, h5, h6, p, figure, blockquote, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+::selection { background: var(--accent-highlight); color: var(--text-primary); }
+
+/* Global visible focus (Figma: 3px ring border/focus, offset 3) */
+:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 3px; border-radius: 6px; }
+[data-theme="dark"] :focus-visible { outline-color: var(--accent-cta); }
+
+.skip-link {
+  position: absolute; left: var(--space-16); top: -100px; z-index: 1000;
+  background: var(--bg-stage); color: var(--text-inverse); padding: 12px 20px; border-radius: var(--radius-full);
+}
+.skip-link:focus { top: var(--space-16); }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Layout */
+.container { width: 100%; max-width: calc(var(--container) + var(--margin) * 2); margin-inline: auto; padding-inline: var(--margin); }
+.section { position: relative; padding-block: clamp(80px, 9vw, 128px); }
+.section--stage, [data-theme="dark"].section { background: var(--bg-stage); color: var(--text-inverse); }
+.section--surface { background: var(--bg-surface); }
+.section--cta { background: var(--accent-cta); color: var(--text-on-cta); }
+.page--dark { background: var(--bg-stage); color: var(--text-inverse); }
+
+/* Type styles (Figma text styles) */
+.t-mega, .t-display, .t-h1, .t-h2, .t-h3, .t-h4, .t-h5 { font-weight: 800; text-wrap: balance; }
+.t-mega { font-size: var(--fs-mega); line-height: .82; letter-spacing: -.05em; }
+.t-display { font-size: var(--fs-display); line-height: .86; letter-spacing: -.045em; }
+.t-h1 { font-size: var(--fs-h1); line-height: .9; letter-spacing: -.04em; }
+.t-h2 { font-size: var(--fs-h2); line-height: .92; letter-spacing: -.03em; }
+.t-h3 { font-size: var(--fs-h3); line-height: .96; letter-spacing: -.02em; }
+.t-h4 { font-size: var(--fs-h4); line-height: 1.04; letter-spacing: -.015em; }
+.t-h5 { font-size: var(--fs-h5); line-height: 1.15; letter-spacing: -.01em; }
+.t-h6 { font-size: var(--fs-h6); line-height: 1.2; letter-spacing: -.005em; font-weight: 700; }
+.t-body-l { font-size: var(--fs-body-l); line-height: 1.35; letter-spacing: -.02em; }
+.t-body-m { font-size: var(--fs-body-m); line-height: 1.45; }
+.t-body-s { font-size: var(--fs-body-s); line-height: 1.5; }
+.t-caption { font-size: var(--fs-caption); line-height: 1.45; }
+.t-label { font-size: 13px; line-height: 1; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+.t-mono { font-family: "DM Mono", ui-monospace, monospace; font-size: 12px; line-height: 1.2; letter-spacing: .04em; text-transform: uppercase; font-weight: 500; }
+.t-hand-l { font-family: "Caveat", cursive; font-weight: 700; font-size: var(--fs-hand-l); line-height: 1; }
+.t-hand-m { font-family: "Caveat", cursive; font-weight: 700; font-size: var(--fs-hand-m); line-height: 1.05; }
+.t-accent { font-style: italic; font-weight: 800; letter-spacing: -.04em; }
+.t-muted { color: var(--text-muted); }
+[data-theme="dark"] .t-muted, .section--stage .t-muted, .page--dark .t-muted { color: var(--text-inverse-muted); }
+.t-link { color: var(--text-link); font-weight: 700; }
+
+/* Split text helpers (GSAP SplitText output) */
+.split-line { overflow: clip; padding-bottom: .06em; margin-bottom: -.06em; }
+.split-line, .split-char, .split-word { display: inline-block; }
+
+/* Reveal-before-JS guard: content stays visible without JS */
+.js [data-reveal] { opacity: 0; }
+.reduced [data-reveal], .no-motion [data-reveal] { opacity: 1 !important; transform: none !important; }
+
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--beat); animation-timing-function: var(--ease-inout); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: 125ms !important; scroll-behavior: auto !important; }
+  @view-transition { navigation: none; }
+}

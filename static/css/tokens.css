@@ -1,0 +1,90 @@
+/* Design tokens — 1:1 from the Figma variables of "Amaro – Redesign v2"
+   (collections: Primitives, Color, Layout, Motion). */
+
+@font-face { font-family: "Rethink Sans"; src: url("../fonts/rethink-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Rethink Sans"; src: url("../fonts/rethink-sans-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Rethink Sans"; src: url("../fonts/rethink-sans-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Rethink Sans"; src: url("../fonts/rethink-sans-latin-800-italic.woff2") format("woff2"); font-weight: 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("../fonts/caveat-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Mono"; src: url("../fonts/dm-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+
+:root {
+  /* Primitives */
+  --grey-0: #ffffff; --grey-50: #fefcf6; --grey-100: #f5f3eb; --grey-200: #eae7dc; --grey-300: #d6d4cb;
+  --grey-400: #b6b4aa; --grey-500: #93928b; --grey-600: #727069; --grey-700: #55544e; --grey-800: #353431;
+  --grey-850: #252523; --grey-900: #151514; --grey-1000: #000000;
+  --green-50: #e3f7e8; --green-100: #cbf1d5; --green-200: #9ee5b1; --green-300: #68d785; --green-400: #42c263;
+  --green-500: #2ca763; --green-600: #138546; --green-700: #0f6b38;
+  --yellow-100: #fdf0cd; --yellow-200: #ffe498; --yellow-500: #f5c133; --yellow-600: #e9ae0c;
+  --red-500: #e04a2f; --red-600: #c8321e;
+
+  /* Semantic colors */
+  --bg-canvas: var(--grey-50);
+  --bg-surface: var(--grey-100);
+  --bg-surface-strong: var(--grey-200);
+  --bg-stage: var(--grey-900);
+  --bg-stage-raised: var(--grey-850);
+  --bg-inverse: var(--grey-0);
+  --text-primary: var(--grey-900);
+  --text-muted: var(--grey-600);
+  --text-inverse: var(--grey-50);
+  --text-inverse-muted: var(--grey-400);
+  --text-on-cta: var(--grey-900);
+  --text-link: var(--green-600);
+  --text-error: var(--red-600);
+  --accent-cta: var(--green-400);
+  --accent-cta-hover: var(--green-300);
+  --accent-cta-pressed: var(--green-500);
+  --accent-cta-soft: var(--green-50);
+  --accent-highlight: var(--yellow-500);
+  --accent-highlight-soft: var(--yellow-100);
+  --border-subtle: var(--grey-300);
+  --border-strong: var(--grey-600);
+  --border-inverse: var(--grey-700);
+  --border-focus: var(--green-600);
+  --border-error: var(--red-600);
+  --state-success: var(--green-600);
+  --state-disabled: var(--grey-300);
+
+  /* Layout */
+  --space-2: 2px; --space-4: 4px; --space-8: 8px; --space-12: 12px; --space-16: 16px; --space-20: 20px;
+  --space-24: 24px; --space-32: 32px; --space-40: 40px; --space-48: 48px; --space-64: 64px; --space-80: 80px;
+  --space-96: 96px; --space-128: 128px; --space-160: 160px; --space-200: 200px;
+  --radius-xs: 4px; --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 32px; --radius-2xl: 48px; --radius-full: 999px;
+  --container: 1312px;
+  --margin: 64px;
+  --gutter: 24px;
+  --touch-min: 44px;
+  --header-h: 88px;
+
+  /* Motion — 120 BPM grid: 1 beat = 500 ms */
+  --beat: 500ms;
+  --dur-micro: 125ms;
+  --dur-ui: 250ms;
+  --dur-reveal: 750ms;
+  --dur-hero: 2000ms;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-bounce: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-inout: cubic-bezier(.76, 0, .24, 1);
+
+  /* Fluid type: linear between 390 px (Mobile/*) and 1440 px (Desktop/*) */
+  --fluid: ((100vw - 390px) / 1050);
+  --fs-mega: clamp(104px, calc(104px + 196 * var(--fluid)), 300px);
+  --fs-display: clamp(72px, calc(72px + 128 * var(--fluid)), 200px);
+  --fs-h1: clamp(52px, calc(52px + 68 * var(--fluid)), 120px);
+  --fs-h2: clamp(40px, calc(40px + 40 * var(--fluid)), 80px);
+  --fs-h3: clamp(32px, calc(32px + 24 * var(--fluid)), 56px);
+  --fs-h4: clamp(26px, calc(26px + 14 * var(--fluid)), 40px);
+  --fs-h5: clamp(22px, calc(22px + 6 * var(--fluid)), 28px);
+  --fs-h6: clamp(19px, calc(19px + 3 * var(--fluid)), 22px);
+  --fs-body-l: clamp(19px, calc(19px + 5 * var(--fluid)), 24px);
+  --fs-body-m: clamp(17px, calc(17px + 1 * var(--fluid)), 18px);
+  --fs-body-s: clamp(15px, calc(15px + 1 * var(--fluid)), 16px);
+  --fs-caption: clamp(13px, calc(13px + 1 * var(--fluid)), 14px);
+  --fs-hand-l: clamp(30px, calc(30px + 10 * var(--fluid)), 40px);
+  --fs-hand-m: clamp(22px, calc(22px + 4 * var(--fluid)), 26px);
+}
+
+@media (max-width: 900px) {
+  :root { --margin: 20px; --gutter: 12px; --header-h: 72px; }
+}
