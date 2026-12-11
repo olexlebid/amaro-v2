@@ -460,3 +460,13 @@
 /* ================= Reduced motion / no-JS fallbacks ================= */
 .reduced .hero-home__video { display: none; }
 .reduced .hero-home__wordmark { background: url("../video/amaro-reel-poster.jpg") center / cover; }
+
+/* Pinned track must fit the viewport on desktop */
+@media (min-width: 901px) {
+  .track-section { padding-block: 72px 48px; }
+  .track { margin-top: 24px; }
+  .track .pcard { height: min(600px, calc(100svh - 390px)); width: auto; aspect-ratio: 440 / 600; }
+  .track .reel-card { height: min(560px, calc(100svh - 400px)); width: auto; }
+  .track-section__ghost { color: color-mix(in srgb, currentColor 8%, transparent); }
+}
+@media (min-width: 901px) { .track .pcard__title { font-size: clamp(30px, 2.9vw, 44px); overflow-wrap: anywhere; } }
