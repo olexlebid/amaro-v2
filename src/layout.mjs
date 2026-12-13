@@ -115,6 +115,8 @@ export function layout({ slug, title, description, body, dark = false, extraScri
 <link rel="stylesheet" href="css/sections.css">
 <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('reduced');</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"DanceSchool","name":"ADTV-Tanzschule Amaro","telephone":"${SITE.phone}","email":"${SITE.mail}","address":{"@type":"PostalAddress","streetAddress":"${SITE.street}","postalCode":"30455","addressLocality":"Hannover","addressCountry":"DE"},"foundingDate":"2006"}</script>
+<!-- Stagepin review overlay (design review comments on the preview build) -->
+<script defer src="https://devwebfolks.github.io/stagepin/review.js" data-project="proj_nQSvSJMk62MrJq25"></script>
 </head>
 <body class="${dark ? 'page--dark' : ''} ${bodyClass}" data-page="${slug}"${dark ? ' data-header="dark"' : ''}>
 <a class="skip-link" href="#main">Zum Inhalt springen</a>
